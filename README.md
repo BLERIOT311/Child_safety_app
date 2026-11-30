@@ -12,6 +12,7 @@ leaves a safe area.
 
 - Plan and MVP scope: [`docs/requirements.md`](docs/requirements.md)
 - API: [`docs/api.md`](docs/api.md)
+- Roadmap (languages, tools, IDEs, deployment): [`docs/diagrams/roadmap.png`](docs/diagrams/roadmap.png)
 - Run the server: [`apps/server/README.md`](apps/server/README.md)
 
 ## Status
