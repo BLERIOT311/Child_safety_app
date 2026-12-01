@@ -14,10 +14,11 @@ leaves a safe area.
 - API: [`docs/api.md`](docs/api.md)
 - Roadmap (languages, tools, IDEs, deployment): [`docs/diagrams/roadmap.png`](docs/diagrams/roadmap.png)
 - Run the server: [`apps/server/README.md`](apps/server/README.md)
+- Test without hardware: `npm run fake-device` in `apps/server`
 
 ## Status
 - [x] Phase 1 – Server: receive a position, give the latest position
-- [ ] Phase 2 – App: map with a marker
+- [x] Phase 2 – App: map with a marker (run it: [`apps/mobile/README.md`](apps/mobile/README.md))
 - [ ] Phase 3 – Real device
 - [ ] Phase 4 – Login, safe zones, push alerts
 - [ ] Phase 5 – Release (Render/Railway + Google Play closed testing)
