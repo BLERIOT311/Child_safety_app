@@ -3,6 +3,7 @@
 require('dotenv').config();
 process.env.JWT_SECRET ||= 'test-secret-that-is-at-least-32-characters-long';
 process.env.ALERT_TIMEZONE = 'UTC';
+process.env.AUTH_FAILURE_LIMIT = '8';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,6 +11,7 @@ const { createApp } = require('../src/app');
 const { pool } = require('../src/db');
 const { setPushTransport } = require('../src/services/push');
 const { distanceMeters, nextInsideState } = require('../src/services/geo');
+const { deleteOldData } = require('../src/services/cleanup');
 
 const sentPushes = [];
 setPushTransport(async (messages) => {
@@ -225,4 +227,60 @@ test('devices: list, rename, new key, delete', async () => {
 
   assert.equal((await call('DELETE', `/devices/${device.id}`, { token: parent.token })).status, 204);
   assert.equal((await call('GET', '/devices', { token: parent.token })).body.length, 0);
+});
+
+test('account deletion removes everything', async () => {
+  const parent = await newParent();
+  const device = await newDevice(parent.token);
+  await sendPosition(device, SCHOOL.lat, SCHOOL.lng);
+  await call('POST', '/geofences', {
+    token: parent.token,
+    body: { deviceId: device.id, name: 'Home', ...SCHOOL, radiusM: 100 },
+  });
+
+  assert.equal((await call('DELETE', '/auth/me', { token: parent.token, body: { password: 'wrong-one' } })).status, 403);
+  assert.equal((await call('DELETE', '/auth/me', { token: parent.token, body: { password: 'correct-horse' } })).status, 204);
+
+  const left = await pool.query(
+    `SELECT (SELECT count(*) FROM users WHERE id = $1) AS users,
+            (SELECT count(*) FROM devices WHERE id = $2) AS devices,
+            (SELECT count(*) FROM locations WHERE device_id = $2) AS locations,
+            (SELECT count(*) FROM geofences WHERE device_id = $2) AS zones`,
+    [parent.userId, device.id]
+  );
+  assert.deepEqual(left.rows[0], { users: '0', devices: '0', locations: '0', zones: '0' });
+  assert.equal((await sendPosition(device, 1, 1)).status, 401);
+  assert.equal((await call('POST', '/auth/login', { body: { email: parent.email, password: 'correct-horse' } })).status, 401);
+});
+
+test('cleanup deletes old positions but keeps the newest', async () => {
+  const parent = await newParent();
+  const device = await newDevice(parent.token);
+  const old = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  await sendPosition(device, 1, 1, old(60));
+  await sendPosition(device, 2, 2, old(45));
+  await sendPosition(device, 3, 3, old(1));
+  await deleteOldData();
+  const { rows } = await pool.query('SELECT lat FROM locations WHERE device_id = $1 ORDER BY lat', [device.id]);
+  assert.deepEqual(rows.map((r) => r.lat), [3]);
+
+  const lonely = await newDevice(parent.token, 'Old only');
+  await sendPosition(lonely, 4, 4, old(90));
+  await deleteOldData();
+  const kept = await pool.query('SELECT count(*) FROM locations WHERE device_id = $1', [lonely.id]);
+  assert.equal(kept.rows[0].count, '1');
+});
+
+test('public pages and login limit', async () => {
+  const privacy = await fetch(base + '/privacy');
+  assert.equal(privacy.status, 200);
+  assert.match(await privacy.text(), /deleted automatically after 30 days/);
+  assert.equal((await fetch(base + '/delete-account')).status, 200);
+
+  // Runs last: uses up the failed-login allowance for this test IP.
+  let last;
+  for (let i = 0; i < 9; i++) {
+    last = await call('POST', '/auth/login', { body: { email: 'nobody@example.com', password: 'wrong-password' } });
+  }
+  assert.equal(last.status, 429);
 });

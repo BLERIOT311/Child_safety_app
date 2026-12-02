@@ -66,4 +66,30 @@ router.get('/me', requireUser, async (req, res, next) => {
   }
 });
 
+// DELETE /auth/me  { password }
+// Deletes the account and everything linked to it (devices, positions,
+// safe zones, alerts, push tokens). Google Play requires this.
+router.delete('/me', requireUser, async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const { rows } = await client.query('SELECT password_hash FROM users WHERE id = $1', [req.userId]);
+    if (!rows[0]) return res.status(401).json({ error: 'Account not found' });
+    if (!(await bcrypt.compare(password, rows[0].password_hash))) {
+      return res.status(403).json({ error: 'Wrong password' });
+    }
+    await client.query('BEGIN');
+    // Positions are not linked to the device by a foreign key, so delete them first.
+    await client.query('DELETE FROM locations WHERE device_id IN (SELECT id FROM devices WHERE user_id = $1)', [req.userId]);
+    await client.query('DELETE FROM users WHERE id = $1', [req.userId]); // cascades to the rest
+    await client.query('COMMIT');
+    res.status(204).end();
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    next(err);
+  } finally {
+    client.release();
+  }
+});
+
 module.exports = router;

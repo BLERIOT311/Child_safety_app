@@ -1,9 +1,10 @@
 // Create account screen.
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 import { useTheme } from '../components/theme';
 import { Button, ErrorText, Field, Screen } from '../components/ui';
 import { useAuth } from '../services/auth';
+import { API_URL } from '../services/config';
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
@@ -42,6 +43,13 @@ export default function RegisterScreen() {
       <Field label="Repeat password" value={confirm} onChangeText={setConfirm} secureTextEntry onSubmitEditing={submit} />
       <ErrorText>{error}</ErrorText>
       <Button title="Create account" onPress={submit} busy={busy} disabled={!email || !password || !confirm} />
+      <Text style={{ fontSize: 14, color: c.mute }}>
+        By creating an account you accept the{' '}
+        <Text style={{ color: c.primary }} onPress={() => Linking.openURL(`${API_URL}/privacy`)}>
+          privacy policy
+        </Text>
+        .
+      </Text>
     </Screen>
   );
 }

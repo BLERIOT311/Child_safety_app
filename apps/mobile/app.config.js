@@ -1,8 +1,12 @@
 // Expo app settings. This is a .js file (not app.json) so it can read the
 // Google Maps key from your .env file instead of putting it in Git.
+// Development builds get their own name and package, so they can be
+// installed next to the real app from Google Play.
+const IS_DEV = process.env.APP_VARIANT === 'development';
+
 module.exports = {
   expo: {
-    name: 'SafeTag',
+    name: IS_DEV ? 'SafeTag (Dev)' : 'SafeTag',
     slug: 'safetag',
     scheme: 'safetag',
     version: '1.0.0',
@@ -10,7 +14,7 @@ module.exports = {
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
     android: {
-      package: 'com.safetag.app',
+      package: IS_DEV ? 'com.safetag.app.dev' : 'com.safetag.app',
       adaptiveIcon: {
         backgroundColor: '#E6F4FE',
         foregroundImage: './assets/android-icon-foreground.png',

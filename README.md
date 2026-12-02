@@ -22,4 +22,4 @@ leaves a safe area.
 - [x] Phase 2 – App: map with a marker (run it: [`apps/mobile/README.md`](apps/mobile/README.md))
 - [ ] Phase 3 – Real device (on hold until the parts are bought: [`docs/hardware.md`](docs/hardware.md))
 - [x] Phase 4 – Login, safe zones, push alerts
-- [ ] Phase 5 – Release (Render/Railway + Google Play closed testing)
+- [ ] Phase 5 – Release: code ready (Render config, CI, EAS builds, privacy pages, account deletion); your steps are in [`docs/release.md`](docs/release.md)

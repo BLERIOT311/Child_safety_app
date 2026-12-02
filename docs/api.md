@@ -16,8 +16,9 @@ Base URL (local): `http://localhost:3000`. All bodies are JSON.
 | `POST /auth/register` | `{ email, password }` (password 8–72 chars) | `201 { token, user: { id, email } }` · `409` email taken |
 | `POST /auth/login` | `{ email, password }` | `200 { token, user }` · `401` wrong email or password |
 | `GET /auth/me` | – | `200 { id, email }` |
+| `DELETE /auth/me` | `{ password }` | `204`; deletes the account and all its data · `403` wrong password |
 
-Tokens last 30 days.
+Tokens last 30 days. After 10 failed logins/sign-ups from one IP in 15 minutes, further attempts get `429` until the window ends.
 
 ## Devices (parent)
 | Method & path | Body | Success |
@@ -79,3 +80,11 @@ resizing or re-enabling a zone, the next position sets it without an alert).
 
 The server sends alerts through Expo's push service to every phone registered
 by the parent. Set `PUSH_DISABLED=1` to print them in the terminal instead.
+
+## Public web pages
+- `GET /privacy`: privacy policy (link it in the Play Console)
+- `GET /delete-account`: how to delete an account (link it in the Play Console)
+
+## Data retention
+Positions and alerts older than `LOCATION_RETENTION_DAYS` (default 30) are
+deleted automatically every 6 hours; each device's newest position is kept.

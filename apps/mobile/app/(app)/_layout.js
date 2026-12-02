@@ -41,6 +41,7 @@ export default function AppLayout() {
         <Stack.Screen name="alerts" options={{ title: 'Alerts' }} />
         <Stack.Screen name="add-device" options={{ title: 'Add SafeTag' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
       </Stack>
     </DeviceProvider>
   );

@@ -1,6 +1,7 @@
 // Account and device settings.
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Text } from 'react-native';
+import { Alert, Linking, Text } from 'react-native';
 import DeviceKeyCard from '../../components/DeviceKeyCard';
 import { useTheme } from '../../components/theme';
 import { Button, Card, ErrorText, Screen } from '../../components/ui';
@@ -56,7 +57,9 @@ export default function SettingsScreen() {
       {newKey ? <DeviceKeyCard deviceId={device.id} deviceKey={newKey} /> : null}
 
       <ErrorText>{error}</ErrorText>
-      <Button title="Log out" kind="dangerOutline" onPress={signOut} />
+      <Button title="Privacy policy" kind="secondary" onPress={() => Linking.openURL(`${API_URL}/privacy`)} />
+      <Button title="Log out" kind="secondary" onPress={signOut} />
+      <Button title="Delete account" kind="dangerOutline" onPress={() => router.push('/delete-account')} />
     </Screen>
   );
 }

@@ -55,6 +55,7 @@ async function request(method, path, body) {
 export const login = (email, password) => request('POST', '/auth/login', { email, password });
 export const register = (email, password) => request('POST', '/auth/register', { email, password });
 export const getMe = () => request('GET', '/auth/me');
+export const deleteAccount = (password) => request('DELETE', '/auth/me', { password });
 
 // Devices
 export const getDevices = () => request('GET', '/devices');
