@@ -23,6 +23,13 @@ module.exports = {
     },
     plugins: [
       'expo-router',
+      'expo-secure-store',
+      [
+        'expo-notifications',
+        {
+          color: '#1240e0',
+        },
+      ],
       [
         'react-native-maps',
         {
@@ -32,5 +39,12 @@ module.exports = {
         },
       ],
     ],
+    extra: {
+      eas: {
+        // Needed for push notifications. Created by `npx eas-cli@latest init`
+        // (see README); put it in .env as EAS_PROJECT_ID.
+        projectId: process.env.EAS_PROJECT_ID || undefined,
+      },
+    },
   },
 };

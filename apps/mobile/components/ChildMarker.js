@@ -2,11 +2,11 @@
 import { StyleSheet, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 
-export default function ChildMarker({ location, stale }) {
+export default function ChildMarker({ location, stale, name }) {
   return (
     <Marker
       coordinate={{ latitude: location.lat, longitude: location.lng }}
-      title="Your child"
+      title={name || 'Your child'}
       description={`Last seen ${new Date(location.recordedAt).toLocaleTimeString()}`}
       anchor={{ x: 0.5, y: 0.5 }}
       tracksViewChanges={false}

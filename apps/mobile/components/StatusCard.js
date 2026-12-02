@@ -10,7 +10,7 @@ function timeAgo(date, now) {
   return `${Math.round(m / 60)} h ago`;
 }
 
-export default function StatusCard({ location, error, loading, stale, now, onCenter, onRetry }) {
+export default function StatusCard({ location, error, loading, stale, now, zones = [], onCenter, onRetry }) {
   const dark = useColorScheme() === 'dark';
   const c = dark ? colors.dark : colors.light;
 
@@ -28,6 +28,15 @@ export default function StatusCard({ location, error, loading, stale, now, onCen
     detail = `Last seen ${seen.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${timeAgo(seen, now)}`;
   }
 
+  // Which safe zones the child is in right now (as last checked by the server).
+  const active = zones.filter((z) => z.enabled);
+  const insideNames = active.filter((z) => z.inside === true).map((z) => z.name);
+  let zoneLine = null;
+  if (location && active.length > 0) {
+    if (insideNames.length > 0) zoneLine = `Inside ${insideNames.join(', ')}`;
+    else if (active.every((z) => z.inside === false)) zoneLine = 'Outside all safe zones';
+  }
+
   const dotColor = error ? '#d93025' : stale || !location ? '#f0a500' : '#0f8a4b';
 
   return (
@@ -37,6 +46,9 @@ export default function StatusCard({ location, error, loading, stale, now, onCen
         <View style={styles.text}>
           <Text style={[styles.title, { color: c.ink }]}>{title}</Text>
           <Text style={[styles.detail, { color: c.mute }]}>{detail}</Text>
+          {zoneLine ? (
+            <Text style={[styles.zone, { color: insideNames.length ? '#0f8a4b' : '#d93025' }]}>{zoneLine}</Text>
+          ) : null}
           {error && location ? <Text style={styles.error}>{error}</Text> : null}
         </View>
       </View>
@@ -77,6 +89,7 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   title: { fontSize: 18, fontWeight: '600' },
   detail: { fontSize: 15, marginTop: 2 },
+  zone: { fontSize: 15, fontWeight: '600', marginTop: 4 },
   error: { fontSize: 14, marginTop: 4, color: '#d93025' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   button: {
