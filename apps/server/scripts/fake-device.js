@@ -2,8 +2,12 @@
 // walking in a slow circle, so you can test the app without hardware.
 //
 // Usage (server must be running):
-//   npm run fake-device
-//   npm run fake-device -- --lat 5.3600 --lng -4.0083 --every 3
+//   npm run fake-device -- --device st-xxxx --key YOUR_DEVICE_KEY
+//   npm run fake-device -- --device st-xxxx --key YOUR_DEVICE_KEY --lat 5.3600 --lng -4.0083
+//
+// Get the device ID and key in the app: "Add your child's SafeTag".
+// Other options: --every 5 (seconds), --radius 150 (metres of the walking circle),
+// --server http://localhost:3000
 const args = process.argv.slice(2);
 function arg(name, fallback) {
   const i = args.indexOf(`--${name}`);
@@ -11,7 +15,13 @@ function arg(name, fallback) {
 }
 
 const SERVER = arg('server', 'http://localhost:3000');
-const DEVICE_ID = arg('device', 'safetag-001');
+const DEVICE_ID = arg('device');
+const KEY = arg('key');
+if (!DEVICE_ID || !KEY) {
+  console.error('Usage: npm run fake-device -- --device st-xxxx --key YOUR_DEVICE_KEY');
+  console.error('Get both in the app when you add your child\'s SafeTag.');
+  process.exit(1);
+}
 const CENTER_LAT = Number(arg('lat', 48.8566)); // change to a place near you
 const CENTER_LNG = Number(arg('lng', 2.3522));
 const EVERY_S = Number(arg('every', 5));
@@ -26,10 +36,11 @@ async function sendOne() {
   try {
     const res = await fetch(`${SERVER}/locations`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Device-Key': KEY },
       body: JSON.stringify(body),
     });
-    console.log(res.status, body.lat.toFixed(6), body.lng.toFixed(6));
+    if (res.status === 401) console.error('401: wrong --device or --key');
+    else console.log(res.status, body.lat.toFixed(6), body.lng.toFixed(6));
   } catch (err) {
     console.error(`Could not reach ${SERVER}: ${err.message}`);
   }
