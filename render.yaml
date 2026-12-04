@@ -1,0 +1,36 @@
+# Render Blueprint: creates the SafeTag server and its PostgreSQL database.
+# In Render: New → Blueprint → pick this GitHub repo. See docs/release.md.
+services:
+  - type: web
+    name: safetag-server
+    runtime: node
+    plan: free
+    rootDir: apps/server
+    buildCommand: npm ci
+    # Creates/updates the tables, then starts the server.
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: safetag-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALERT_TIMEZONE
+        value: Africa/Abidjan
+      - key: PUSH_DISABLED
+        value: "0"
+      - key: LOCATION_RETENTION_DAYS
+        value: "30"
+      - key: SUPPORT_EMAIL
+        sync: false # Render asks you for this value when you create the Blueprint
+
+databases:
+  - name: safetag-db
+    plan: free
+    databaseName: safetag
+    user: safetag

@@ -1,0 +1,152 @@
+<title>SafeTag Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical plan for a student building their first full product
+   IDEA an engineering datasheet / route map: one rail from setup to release, each station branching into its tools
+   PICTURE the vertical route itself, every phase a station with branches for language, frameworks, IDE, learn, done-when
+   COLOUR cobalt title strip, white ground, black ink, pale cobalt zones; green for done
+   TYPE Space Grotesk + Inter
+   LAYOUT cobalt strip with title + stack diagram across; below, the rail on the left and wide station cards; phone: rail narrows, branches stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9ecf5);--mute:light-dark(#4a5064,#a3abc2);--cob:#1240e0;--cobInk:light-dark(#1240e0,#7d9bff);--zone:light-dark(#eef2ff,#141b33);--line:light-dark(#d5dcf2,#26304f);--done:light-dark(#0f8a4b,#3ad58a);--doneZone:light-dark(#e4f6ec,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--cob);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,48px))}
+.top h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+.top p{margin:12px 0 0;max-width:62ch;color:#dfe6ff}
+.stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
+.layer{padding:14px 16px;border-right:1px solid rgba(255,255,255,.35);position:relative}
+.layer:last-child{border-right:0}
+.layer b{display:block;font:600 18px "Space Grotesk",sans-serif}
+.layer span{display:block;font-size:14px;color:#dfe6ff}
+.layer i{font-style:normal;display:inline-block;margin-top:8px;font-size:13px;background:rgba(255,255,255,.16);padding:2px 8px;border-radius:99px}
+.layer:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--cob);color:#fff;font-size:14px;line-height:18px;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:#dfe6ff}
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:6px;border-radius:3px;background:var(--cob)}
+.stop{display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;margin-bottom:22px;position:relative}
+.dot{width:52px;height:52px;border-radius:50%;background:var(--bg);border:6px solid var(--cob);display:grid;place-items:center;font:700 18px "Space Grotesk",sans-serif;color:var(--cobInk);position:relative;z-index:1}
+.stop.done .dot{background:var(--done);border-color:var(--done);color:#fff}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:14px 18px;background:var(--zone)}
+.stop.done .head{background:var(--doneZone)}
+.head h2{font-size:clamp(22px,2.6vw,28px);font-weight:600}
+.head p{margin:0;color:var(--mute);font-size:15px}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--done);color:#fff;white-space:nowrap}
+.badge.next{background:var(--cob)}
+.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.br{padding:14px 18px;border-top:1px solid var(--line)}
+.br:nth-child(odd){border-right:1px solid var(--line)}
+.br h3{font-size:15px;font-weight:600;color:var(--cobInk);margin-bottom:6px}
+.br ul{margin:0;padding-left:18px}
+.br li{margin:2px 0;font-size:15px}
+.br li em{font-style:normal;color:var(--mute)}
+.br.wide{grid-column:1/-1;border-right:0;background:var(--zone)}
+.stop.done .br.wide{background:var(--doneZone)}
+.br.wide p{margin:0;font-size:15px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.br.wide code{background:var(--bg)}
+.later{margin-top:8px;border:1px dashed var(--line);border-radius:12px;padding:16px 18px}
+.later h2{font-size:22px;font-weight:600;margin-bottom:8px}
+.later ul{margin:0;padding-left:18px;columns:2;column-gap:32px}
+.note{font-size:14px;color:var(--mute);margin-top:20px}
+@media(max-width:760px){.stack{grid-template-columns:repeat(2,minmax(0,1fr))}.layer:nth-child(2){border-right:0}.layer:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.35)}.layer:nth-child(2)::after{display:none}}
+@media(max-width:600px){.branches{grid-template-columns:minmax(0,1fr)}.br:nth-child(odd){border-right:0}.route::before{left:15px}.stop{grid-template-columns:36px minmax(0,1fr);gap:12px}.dot{width:36px;height:36px;border-width:4px;font-size:15px}.later ul{columns:1}.head,.br{padding-inline:14px}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>SafeTag roadmap: from setup to Google Play</h1>
+    <p>Six phases, each ending with something you can see working. Every phase lists the language, the frameworks and libraries, the IDE and tools, what to learn first, and how you know it's done.</p>
+    <div class="stack" aria-label="How the parts connect">
+      <div class="layer"><b>Device</b><span>ESP32 + SIM868 sends GPS over mobile data</span><i>C++ · PlatformIO</i></div>
+      <div class="layer"><b>Server</b><span>Express receives positions, checks zones, sends alerts</span><i>JavaScript · Node.js</i></div>
+      <div class="layer"><b>Database</b><span>PostgreSQL stores positions, users, zones</span><i>SQL</i></div>
+      <div class="layer"><b>App</b><span>Parent sees the map and gets notifications</span><i>JavaScript · React Native</i></div>
+    </div>
+    <div class="legend"><span>● Green = done</span><span>● Blue = next</span><span>Android first; iOS after the MVP works</span></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <ol class="route" id="route"></ol>
+    <section class="later">
+      <h2>After the MVP</h2>
+      <ul>
+        <li>iPhone build and App Store <em>($99/year Apple account)</em></li>
+        <li>Live updates with Socket.IO instead of polling</li>
+        <li>Location history and replay</li>
+        <li>SOS button and battery level</li>
+        <li>Several children per parent</li>
+        <li>Move the code to TypeScript</li>
+      </ul>
+    </section>
+    <p class="note">Versions current as of late 2026: Node.js 22 LTS, PostgreSQL 16, Expo SDK latest stable. Prices are Google's and Apple's published developer fees.</p>
+  </div>
+</main>
+
+<script>
+{
+const phases = [
+  {n:0, t:"Setup", g:"Install everything once", status:"done",
+   lang:["None yet: you only install tools"],
+   fw:["Node.js 22 LTS <em>(runs JavaScript outside the browser)</em>","npm <em>(installs libraries, comes with Node)</em>","Git + a GitHub account","PostgreSQL 16 <em>(the database)</em>"],
+   ide:["VS Code with extensions: ESLint, Prettier, PlatformIO IDE, SQLTools","Android Studio <em>(only for the Android emulator)</em>","pgAdmin or <code>psql</code> to look inside the database"],
+   learn:["Terminal basics: <code>cd</code>, <code>ls</code>, running commands","Git: <code>clone</code>, <code>add</code>, <code>commit</code>, <code>push</code>, branches, pull requests"],
+   done:"<code>node -v</code>, <code>git -v</code> and <code>psql --version</code> all print a version."},
+  {n:1, t:"Server", g:"Receive a position, give back the latest", status:"done",
+   lang:["JavaScript (Node.js)","SQL for the tables"],
+   fw:["Express <em>(web server and routes)</em>","pg <em>(talks to PostgreSQL)</em>","dotenv <em>(reads settings from .env)</em>","SQL migration files"],
+   ide:["VS Code","curl, Postman or the Thunder Client extension to send fake positions"],
+   learn:["JavaScript: functions, objects, arrays, <code>async/await</code>, JSON","HTTP: GET vs POST, status codes 200/201/400/404","SQL: CREATE TABLE, INSERT, SELECT … ORDER BY … LIMIT"],
+   done:"A fake position sent to <code>POST /locations</code> comes back from <code>GET /locations/latest</code>. Already built in <code>apps/server</code>."},
+  {n:2, t:"App", g:"A map with a marker", status:"next",
+   lang:["JavaScript (JSX for screens)"],
+   fw:["React Native + Expo","Expo Router <em>(one file = one screen)</em>","react-native-maps with Google Maps","<code>fetch</code> every 5–10 s <em>(polling)</em>"],
+   ide:["VS Code","Expo Go app on your Android phone","Android Studio emulator","Google Cloud Console for the Maps API key"],
+   learn:["React: components, props, <code>useState</code>, <code>useEffect</code>","Flexbox layout in React Native"],
+   done:"The marker on the map shows the fake position from your server."},
+  {n:3, t:"Real device", g:"SIM868 sends its real GPS position", status:"",
+   lang:["C++ (Arduino framework on ESP32)"],
+   fw:["PlatformIO project in <code>firmware/</code>","TinyGSM library <em>(GPRS and HTTP over SIM868)</em>","SIM868 AT commands for GNSS","ArduinoJson to build the request body"],
+   ide:["VS Code + PlatformIO IDE extension","Serial Monitor for debug logs","ngrok <em>(gives your laptop's server a public address the device can reach)</em>","SIM card with a data plan; a stable 4 V / 2 A power supply"],
+   learn:["Serial communication and AT commands","Reading GPS fixes (latitude, longitude, time)","Retrying when the network drops"],
+   done:"You walk around and the marker on the app moves."},
+  {n:4, t:"Safety", g:"Login, safe zones, push alerts", status:"",
+   lang:["JavaScript (server and app)","SQL for users and geofences tables"],
+   fw:["bcrypt <em>(hashes passwords)</em> + jsonwebtoken <em>(login tokens)</em>","expo-secure-store <em>(keeps the token on the phone)</em>","Map circle + slider for the zone radius","Haversine distance check on the server","expo-notifications + Expo Push service <em>(uses Firebase Cloud Messaging on Android)</em>"],
+   ide:["VS Code","Firebase console for the Android push key","A real Android phone (push doesn't work in all emulators)"],
+   learn:["Password hashing and why you never store plain passwords","Inside → outside state changes, so an alert fires once, not every 5 s"],
+   done:"Leaving the zone sends \"Your child left School at 10:42\"; returning sends \"Back in School\"."},
+  {n:5, t:"Release", g:"Online server and Android build", status:"",
+   lang:["YAML for the GitHub Actions checks"],
+   fw:["Render or Railway <em>(hosts the server + a managed PostgreSQL)</em>","EAS Build <em>(builds the Android .aab file)</em>","GitHub Actions <em>(runs checks on each push)</em>"],
+   ide:["Google Play Console <em>($25 once)</em>","Render/Railway dashboard for environment variables","EAS CLI in the terminal"],
+   learn:["Environment variables and secrets in production","Privacy policy and Play's data-safety form (required for location apps)"],
+   done:"The app is in Google Play closed testing with 12 testers for 14 days. Start collecting 15–20 Gmail addresses now."}
+];
+const list = (a) => '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+const badge = (s) => s === 'done' ? '<span class="badge">Done</span>' : s === 'next' ? '<span class="badge next">Next</span>' : '';
+document.getElementById('route').innerHTML = phases.map(p => `
+  <li class="stop ${p.status}">
+    <div class="dot">${p.n}</div>
+    <article class="card">
+      <div class="head"><div><h2>Phase ${p.n}: ${p.t}</h2><p>${p.g}</p></div>${badge(p.status)}</div>
+      <div class="branches">
+        <div class="br"><h3>Language</h3>${list(p.lang)}</div>
+        <div class="br"><h3>Frameworks and libraries</h3>${list(p.fw)}</div>
+        <div class="br"><h3>IDE and tools</h3>${list(p.ide)}</div>
+        <div class="br"><h3>Learn first</h3>${list(p.learn)}</div>
+        <div class="br wide"><h3>Done when</h3><p>${p.done}</p></div>
+      </div>
+    </article>
+  </li>`).join('');
+}
+</script>
