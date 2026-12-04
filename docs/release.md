@@ -8,7 +8,7 @@ they need your accounts. Do them in order. Prices and rules are as of December
 |---|---|---|---|
 | 1. Put the server online | Render | Free | 15 min |
 | 2. Check the automatic tests | GitHub | Free | 2 min |
-| 3. Build the Android app | Expo (EAS) | Free plan | 30 min |
+| 3. Google Maps key + build the Android app | Google Cloud + Expo (EAS) | Free (card needed for Maps) | 45 min |
 | 4. Set up push notifications | Firebase + Expo | Free | 20 min |
 | 5. Google Play closed testing | Play Console | $25 once | 1 h, then 14 days |
 
@@ -82,13 +82,36 @@ EAS builds the app in Expo's cloud, so you don't need Android Studio for this.
    It prints a **project ID**. Put it in `apps/mobile/.env` as `EAS_PROJECT_ID=…`
    and also add it to `eas.json` builds as an env value, or set it as an EAS
    environment variable: `npx eas-cli@latest env:create --name EAS_PROJECT_ID --value YOUR_ID --environment production --environment preview --environment development`.
-3. **Test build (APK you can install directly):**
+3. **Google Maps key.** Expo Go has its own key, but your own builds don't:
+   without a key the map is blank grey.
+   1. Go to **console.cloud.google.com**, create a project "SafeTag".
+   2. **APIs & Services → Library**: enable **Maps SDK for Android**.
+      Google asks you to turn on billing (a card). Map loads in Android apps
+      are currently free, but billing must still be on. Add a budget alert of
+      a few dollars under **Billing → Budgets & alerts** to be safe.
+   3. **APIs & Services → Credentials → Create credentials → API key.**
+   4. Click the key to **restrict** it, so nobody else can use it:
+      - **Application restrictions → Android apps → Add**: package name
+        `com.safetag.app` and the **SHA-1 fingerprint**. Get the SHA-1 with
+        `npx eas-cli@latest credentials` (Android → production → Keystore), after
+        your first production build. Once the app is on Google Play, also add
+        the SHA-1 shown in Play Console → **Test and release → App integrity →
+        App signing**, because Google re-signs the app. Add the dev build
+        (`com.safetag.app.dev`) the same way if you use it.
+      - **API restrictions → Restrict key → Maps SDK for Android.**
+   5. Give the key to EAS (it is not put in Git):
+      ```bash
+      npx eas-cli@latest env:create --name GOOGLE_MAPS_API_KEY --value YOUR_KEY --environment production --environment preview --environment development --visibility sensitive
+      ```
+   `app.config.js` already passes `GOOGLE_MAPS_API_KEY` to the map library.
+   The key is only read when the app is built, so build again after changing it.
+4. **Test build (APK you can install directly):**
    ```bash
    npx eas-cli@latest build --profile preview --platform android
    ```
    When it finishes (10–20 min), open the link on your phone and install it.
    It talks to your online server.
-4. **Play Store build (AAB):**
+5. **Play Store build (AAB):**
    ```bash
    npx eas-cli@latest build --profile production --platform android
    ```
